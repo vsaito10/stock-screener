@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+*.bak
+.env
+.streamlit/secrets.toml
+stock-screener/
