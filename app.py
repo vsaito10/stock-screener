@@ -106,15 +106,15 @@ RADAR_GROUPS = {
     "🚀 Space": ("SPCX", "RKLB", "FLY", "ASTS", "ECHO", "IRDM", "GSAT", "LUNR", "RDW"),
     "🛰️ Earth Observation": ("PL", "BKSY", "SATL", "SPIR"),
     "💊 Pharmaceuticals": ("LLY", "JNJ", "MRK", "PFE", "BMY", "ABBV", "NVS", "AZN", "RHHBY", "NVO", "SNY", "TAK", "GSK"),
-    "🧫 Biotechnology": ("AMGN", "GILD", "VRTX", "REGN", "RVMD", "BIIB", "ALNY", "INSM", "CRSP", "BEAM", "NTLA", "RXRX", "TWST"),
+    "🧫 Biotechnology": ("AMGN", "GILD", "VRTX", "REGN", "RVMD", "BIIB", "ALNY", "INSM", "RXRX", "TWST"),
     "🤖 Biotechnology - Pure-play AI": ("RLAY", "ABCL", "SDGR", "RXRX", "ABSI", "GENB", "IAM", "EIKN"),
     "✂️ Biotechnology - CRISPR": ("CRSP", "BEAM", "NTLA"),
-    "⚗️ Life Sciences Tools & Services": ("TMO", "DHR", "A", "WAT", "MTD", "ILMN", "RVTY", "TECH", "QGEN", "BIO", "BRKR"),
+    "⚗️ Life Sciences Tools & Services": ("TMO", "DHR", "A", "WAT", "MTD", "ILMN", "RVTY"),
     "🥼 Contract Research Organization (CROs)": ("IQV", "ICLR", "MEDP", "FTRE", "CRL"),
     "🩺 Diagnostics": ("NTRA", "GH", "TEM", "CAI", "BLLN", "CDNA", "PSNL"),
     "⚛️ Quantum Computers": ("IONQ", "RGTI", "QBTS", "QUBT"),
     "👜 Luxury Retailers": ("LVMUY", "HESAY", "PPRUY", "CFRUY", "CPRI", "TPR"),
-    "🇧🇷 Brazilian Stocks": ("PETR4.SA", "VALE3.SA", "WEGE3.SA", "ITUB4.SA", "BBAS3.SA", "BPAC11.SA", "AXIA3.SA", "EGIE3.SA", "ENEV3.SA", "EQTL3.SA", "CPLE3.SA", "TAEE11.SA", "ALUP11.SA", "RENT3.SA", "VULC3.SA", "VIVA3.SA"),
+    "🇧🇷 Brazilian Stocks": ("PETR4.SA", "VALE3.SA", "WEGE3.SA", "ITUB4.SA", "AXIA3.SA", "EGIE3.SA", "ENEV3.SA", "EQTL3.SA", "CPLE3.SA", "TAEE11.SA", "ALUP11.SA", "RENT3.SA", "VULC3.SA", "VIVA3.SA"),
     "📦 ETFs": (
         "VOO", "QQQM", "SCHD", "SPMO", "BOVA11.SA", "SMAL11.SA",
         "XLK", "XLF", "XLV", "XLE", "XLI", "XLY", "XLP", "XLU", "XLC", "XLB", "XLRE",
@@ -1230,7 +1230,7 @@ def load_smll_data():
 
 df_smll, smll_path = load_smll_data()
 
-tab1, tab5, tab2, tab13, tab8, tab10, tab7, tab9, tab11, tab12 = st.tabs(["Stock Analysis", "Stock Statistics", "ETFs", "Comparação ETFs", "Ranking + RS", "Pullback Scanner", "BB Breakout Scanner", "Neighbourhood", "Múltiplos", "Relative Value"], on_change="rerun")
+tab1, tab5, tab2, tab13, tab8, tab10, tab7, tab9, tab11, tab14, tab12 = st.tabs(["Stock Analysis", "Stock Statistics", "ETFs", "Comparação ETFs", "Ranking + RS", "Pullback Scanner", "BB Breakout Scanner", "Neighbourhood", "Múltiplos", "Recomendações Analistas", "Relative Value"], on_change="rerun")
 
 # ── Tab 1 — Stock Screener ───────────────────────────────────────────────────
 if tab1.open:
@@ -1632,6 +1632,8 @@ if tab1.open:
                 "return": monthly.values,
             })
             pivot = monthly_df.pivot(index="year", columns="month", values="return")
+            # Garante os 12 meses mesmo quando algum mês não aparece no período baixado
+            pivot = pivot.reindex(columns=range(1, 13))
             pivot.columns = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"]
 
             # Rentabilidade anual: produto dos retornos mensais
@@ -3618,7 +3620,7 @@ if tab11.open:
             "pelos analistas para os próximos 12 meses. L/P (earnings yield) = lucro por ação / preço. "
             "EV/EBITDA = enterprise value / EBITDA dos últimos 12 meses. Dívida líquida = dívida total "
             "(inclui arrendamentos) − caixa e aplicações de curto prazo; Dív. Líq./Patrimônio usa o patrimônio "
-            "líquido. FCO = fluxo de caixa operacional dos últimos 12 meses. FCF yield = free cash flow / valor de "
+            "líquido. ROE = lucro líquido dos últimos 12 meses / patrimônio líquido. FCO = fluxo de caixa operacional dos últimos 12 meses. FCF yield = free cash flow / valor de "
             "mercado. Fonte: Yahoo Finance."
         )
 
@@ -3660,10 +3662,22 @@ if tab11.open:
                 source = f"valor de mercado de {home_ticker}" if home_ticker else f"câmbio {cap_currency}→{financial_currency}"
                 return enterprise_value / ebitda, f"EV/EBITDA corrigido via {source}"
 
+            def fetch_info(ticker):
+                # Quando limita as requisições, o Yahoo dá erro ou devolve um info quase vazio: tenta de novo
+                import time
+                for attempt in range(3):
+                    try:
+                        info = yf.Ticker(ticker).info
+                    except Exception:
+                        info = None
+                    if info and any(info.get(k) for k in ("currentPrice", "regularMarketPrice", "marketCap", "totalAssets")):
+                        return info
+                    time.sleep(2 * (attempt + 1))
+                return None
+
             def fetch_one(ticker):
-                try:
-                    info = yf.Ticker(ticker).info
-                except Exception:
+                info = fetch_info(ticker)
+                if info is None:
                     return ticker, None
                 price = info.get("currentPrice") or info.get("regularMarketPrice")
                 eps = info.get("trailingEps")
@@ -3734,6 +3748,12 @@ if tab11.open:
                 ):
                     # Sem dívida o Yahoo não calcula o debtToEquity; patrimônio = valor patrimonial por ação × ações
                     net_debt_equity = net_debt / (book_value * shares)
+                # ROE dos últimos 12 meses (lucro líquido / patrimônio); com patrimônio negativo não tem significado
+                roe = info.get("returnOnEquity")
+                if roe is not None and ((book_value is not None and book_value < 0) or (debt_to_equity is not None and debt_to_equity < 0)):
+                    roe = None
+                    leverage_note = "Patrimônio líquido negativo"
+                roe = roe * 100 if roe is not None else None
                 note = ""
                 # O Yahoo mistura moedas no EV/EBITDA quando balanço e cotação estão em moedas diferentes
                 if (
@@ -3753,6 +3773,7 @@ if tab11.open:
                     "L/P (%)": earnings_yield,
                     "FCF yield (%)": fcf_yield,
                     "EV/EBITDA": ev_ebitda,
+                    "ROE (%)": roe,
                     "Dív. Líq./EBITDA": net_debt_ebitda,
                     "Dív. Líq./Patrimônio": net_debt_equity,
                     "Obs.": "; ".join(filter(None, [note, leverage_note])),
@@ -3766,6 +3787,17 @@ if tab11.open:
         ))
         with st.spinner(f"Buscando múltiplos de {len(all_multiple_tickers)} ativos..."):
             multiples = fetch_multiples(all_multiple_tickers)
+        # O resultado fica guardado por 6 horas, inclusive as falhas: permite buscar de novo
+        failed_tickers = [t for t in all_multiple_tickers if multiples.get(t) is None]
+        if failed_tickers:
+            col_warn, col_retry = st.columns([5, 1])
+            col_warn.warning(
+                f"O Yahoo Finance não respondeu para {len(failed_tickers)} ativos ({', '.join(failed_tickers[:12])}"
+                f"{'…' if len(failed_tickers) > 12 else ''}); eles aparecem como \"Sem dados\"."
+            )
+            if col_retry.button("Buscar de novo", key="mult_refetch"):
+                fetch_multiples.clear()
+                st.rerun()
 
         def color_multiple(v):
             if pd.isna(v):
@@ -3786,89 +3818,223 @@ if tab11.open:
                     return f"{'−' if v < 0 else ''}US$ {abs(v) / divisor:.2f}{suffix}"
             return f"US$ {v:,.0f}"
 
-        multiples_format = {"P/L": "{:.1f}x", "P/L projetado": "{:.1f}x", "L/P (%)": "{:.2f}%", "FCF yield (%)": "{:.2f}%", "EV/EBITDA": "{:.1f}x"}
+        multiples_format = {"P/L": "{:.1f}x", "P/L projetado": "{:.1f}x", "L/P (%)": "{:.2f}%", "FCF yield (%)": "{:.2f}%", "EV/EBITDA": "{:.1f}x", "ROE (%)": "{:.1f}%"}
         leverage_format = {"Dív. Líq./EBITDA": "{:.2f}x", "Dív. Líq./Patrimônio": "{:.2f}x"}
-        summary_rows = []
-        # Larguras fixas (px): a soma passa da largura da página, então a tabela ganha barra de rolagem horizontal;
-        # Nome/Ticker (e Grupo no resumo) ficam fixos à esquerda ao rolar
-        multiples_numeric_cols = ["Market cap (US$)", "FCO (US$)", "P/L", "P/L projetado", "L/P (%)", "FCF yield (%)", "EV/EBITDA", *leverage_format]
-        multiples_column_config = {
-            "Nome": st.column_config.Column(width=280, pinned=True),
-            "Ticker": st.column_config.Column(width=90, pinned=True),
-            "Grupo": st.column_config.Column(width=300, pinned=True),
-            **{col: st.column_config.Column(width=170) for col in multiples_numeric_cols},
-            "Obs.": st.column_config.Column(width=320),
-        }
-
-        for group_name, group_tickers in RADAR_GROUPS.items():
-            st.markdown(f"### {group_name}")
-            rows = []
-            for ticker in group_tickers:
-                data = multiples.get(ticker) or {"Market cap (US$)": None, "FCO (US$)": None, "P/L": None, "P/L projetado": None, "L/P (%)": None, "FCF yield (%)": None, "EV/EBITDA": None, "Dív. Líq./EBITDA": None, "Dív. Líq./Patrimônio": None, "Obs.": "Sem dados"}
-                rows.append({"Nome": RADAR_COMPANY_NAMES.get(ticker, ticker), "Ticker": ticker, **data})
-            df_group = pd.DataFrame(rows)
-            for col in ["Market cap (US$)", "FCO (US$)", "P/L", "P/L projetado", "L/P (%)", "FCF yield (%)", "EV/EBITDA", *leverage_format]:
-                df_group[col] = pd.to_numeric(df_group[col], errors="coerce")
-
-            # Mediana do grupo: múltiplos negativos (prejuízo / EBITDA negativo) ficam fora de P/L e EV/EBITDA
-            median_row = {
-                "Nome": "Mediana",
-                "Ticker": "",
-                "Market cap (US$)": df_group["Market cap (US$)"].median(),
-                "FCO (US$)": df_group["FCO (US$)"].median(),
-                "P/L": df_group.loc[df_group["P/L"] > 0, "P/L"].median(),
-                "P/L projetado": df_group.loc[df_group["P/L projetado"] > 0, "P/L projetado"].median(),
-                "L/P (%)": df_group["L/P (%)"].median(),
-                "FCF yield (%)": df_group["FCF yield (%)"].median(),
-                "EV/EBITDA": df_group.loc[df_group["EV/EBITDA"] > 0, "EV/EBITDA"].median(),
-                # Alavancagem: caixa líquido (negativo) entra na mediana
-                **{col: df_group[col].median() for col in leverage_format},
-                "Obs.": "",
+        sub_mult, sub_report = st.tabs(["Tabelas", "Relatório"])
+        group_tables = {}
+        with sub_mult:
+            summary_rows = []
+            # Larguras fixas (px): a soma passa da largura da página, então a tabela ganha barra de rolagem horizontal;
+            # Nome/Ticker (e Grupo no resumo) ficam fixos à esquerda ao rolar
+            multiples_numeric_cols = ["Market cap (US$)", "FCO (US$)", "P/L", "P/L projetado", "L/P (%)", "FCF yield (%)", "EV/EBITDA", "ROE (%)", *leverage_format]
+            multiples_column_config = {
+                "Nome": st.column_config.Column(width=280, pinned=True),
+                "Ticker": st.column_config.Column(width=90, pinned=True),
+                "Grupo": st.column_config.Column(width=300, pinned=True),
+                **{col: st.column_config.Column(width=170) for col in multiples_numeric_cols},
+                "Obs.": st.column_config.Column(width=320),
             }
-            summary_rows.append({"Grupo": group_name, **{k: median_row[k] for k in (*multiples_format, *leverage_format)}})
-            df_group = pd.concat([df_group, pd.DataFrame([median_row])], ignore_index=True)
-            show_obs = df_group["Obs."].astype(bool).any()
-            columns = ["Nome", "Ticker", "Market cap (US$)", "FCO (US$)", "P/L", "P/L projetado", "L/P (%)", "FCF yield (%)", "EV/EBITDA", *leverage_format] + (["Obs."] if show_obs else [])
 
+            for group_name, group_tickers in RADAR_GROUPS.items():
+                st.markdown(f"### {group_name}")
+                rows = []
+                for ticker in group_tickers:
+                    data = multiples.get(ticker) or {"Market cap (US$)": None, "FCO (US$)": None, "P/L": None, "P/L projetado": None, "L/P (%)": None, "FCF yield (%)": None, "EV/EBITDA": None, "ROE (%)": None, "Dív. Líq./EBITDA": None, "Dív. Líq./Patrimônio": None, "Obs.": "Sem dados"}
+                    rows.append({"Nome": RADAR_COMPANY_NAMES.get(ticker, ticker), "Ticker": ticker, **data})
+                df_group = pd.DataFrame(rows)
+                for col in multiples_numeric_cols:
+                    df_group[col] = pd.to_numeric(df_group[col], errors="coerce")
+
+                # Mediana do grupo: múltiplos negativos (prejuízo / EBITDA negativo) ficam fora de P/L e EV/EBITDA
+                median_row = {
+                    "Nome": "Mediana",
+                    "Ticker": "",
+                    "Market cap (US$)": df_group["Market cap (US$)"].median(),
+                    "FCO (US$)": df_group["FCO (US$)"].median(),
+                    "P/L": df_group.loc[df_group["P/L"] > 0, "P/L"].median(),
+                    "P/L projetado": df_group.loc[df_group["P/L projetado"] > 0, "P/L projetado"].median(),
+                    "L/P (%)": df_group["L/P (%)"].median(),
+                    "FCF yield (%)": df_group["FCF yield (%)"].median(),
+                    "EV/EBITDA": df_group.loc[df_group["EV/EBITDA"] > 0, "EV/EBITDA"].median(),
+                    "ROE (%)": df_group["ROE (%)"].median(),
+                    # Alavancagem: caixa líquido (negativo) entra na mediana
+                    **{col: df_group[col].median() for col in leverage_format},
+                    "Obs.": "",
+                }
+                summary_rows.append({"Grupo": group_name, **{k: median_row[k] for k in (*multiples_format, *leverage_format)}})
+                group_tables[group_name] = df_group.copy()
+                df_group = pd.concat([df_group, pd.DataFrame([median_row])], ignore_index=True)
+                show_obs = df_group["Obs."].astype(bool).any()
+                columns = ["Nome", "Ticker", "Market cap (US$)", "FCO (US$)", "P/L", "P/L projetado", "L/P (%)", "FCF yield (%)", "EV/EBITDA", "ROE (%)", *leverage_format] + (["Obs."] if show_obs else [])
+
+                st.dataframe(
+                    df_group[columns].style
+                        .format({**multiples_format, **leverage_format, "Market cap (US$)": format_market_cap, "FCO (US$)": format_market_cap}, na_rep="—")
+                        .map(color_multiple, subset=[*multiples_format, "FCO (US$)"])
+                        .map(color_leverage, subset=list(leverage_format))
+                        .apply(
+                            lambda row: ["font-weight: bold" if row["Nome"] == "Mediana" else "" for _ in row],
+                            axis=1,
+                        ),
+                    width="stretch",
+                    hide_index=True,
+                    column_config={k: v for k, v in multiples_column_config.items() if k in columns},
+                )
+
+            st.markdown("---")
+            st.markdown("### Resumo — Mediana por grupo")
             st.dataframe(
-                df_group[columns].style
-                    .format({**multiples_format, **leverage_format, "Market cap (US$)": format_market_cap, "FCO (US$)": format_market_cap}, na_rep="—")
-                    .map(color_multiple, subset=[*multiples_format, "FCO (US$)"])
-                    .map(color_leverage, subset=list(leverage_format))
-                    .apply(
-                        lambda row: ["font-weight: bold" if row["Nome"] == "Mediana" else "" for _ in row],
-                        axis=1,
-                    ),
+                pd.DataFrame(summary_rows).style
+                    .format({**multiples_format, **leverage_format}, na_rep="—")
+                    .map(color_leverage, subset=list(leverage_format)),
                 width="stretch",
                 hide_index=True,
-                column_config={k: v for k, v in multiples_column_config.items() if k in columns},
+                column_config={k: v for k, v in multiples_column_config.items() if k in ("Grupo", *multiples_format, *leverage_format)},
+            )
+            st.caption(
+                "Valores negativos (em vermelho) indicam prejuízo ou EBITDA negativo. A mediana de P/L, P/L projetado e EV/EBITDA "
+                "considera apenas valores positivos; a de L/P considera todos. ETFs não têm EV/EBITDA. "
+                "Market cap convertido para US$ pelo câmbio atual (ETFs mostram o patrimônio do fundo). "
+                "Para ADRs e ações com balanço em outra moeda, o EV/EBITDA é recalculado com tudo na moeda do balanço "
+                "(valor de mercado da ação na bolsa de origem, quando mapeada, convertido pelo câmbio atual). "
+                "Nas ADRs de balcão mapeadas, o P/L projetado é o da ação na bolsa de origem. "
+                "Dívida líquida negativa (em verde) = caixa líquido, a empresa tem mais caixa do que dívida; "
+                "Dív. Líq./EBITDA fica em branco quando o EBITDA é negativo, Dív. Líq./Patrimônio quando o patrimônio é negativo, "
+                "e as duas ficam em branco para bancos, em que dívida e EBITDA não se aplicam (o mesmo vale para FCO e FCF yield). "
+                "A mediana de alavancagem considera todos os valores. "
+                "FCO convertido para US$ pelo câmbio atual. O free cash flow do FCF yield é o do Yahoo, que é o FCF alavancado "
+                "(já descontados juros e outros itens), por isso costuma ser menor que FCO − Capex; a mediana do FCF yield considera todos os valores. "
+                "ROE em branco quando o patrimônio é negativo (o retorno perde o sentido); a mediana do ROE considera todos os valores. "
+                "Dados atualizados a cada 6 horas."
             )
 
-        st.markdown("---")
-        st.markdown("### Resumo — Mediana por grupo")
-        st.dataframe(
-            pd.DataFrame(summary_rows).style
-                .format({**multiples_format, **leverage_format}, na_rep="—")
-                .map(color_leverage, subset=list(leverage_format)),
-            width="stretch",
-            hide_index=True,
-            column_config={k: v for k, v in multiples_column_config.items() if k in ("Grupo", *multiples_format, *leverage_format)},
-        )
-        st.caption(
-            "Valores negativos (em vermelho) indicam prejuízo ou EBITDA negativo. A mediana de P/L, P/L projetado e EV/EBITDA "
-            "considera apenas valores positivos; a de L/P considera todos. ETFs não têm EV/EBITDA. "
-            "Market cap convertido para US$ pelo câmbio atual (ETFs mostram o patrimônio do fundo). "
-            "Para ADRs e ações com balanço em outra moeda, o EV/EBITDA é recalculado com tudo na moeda do balanço "
-            "(valor de mercado da ação na bolsa de origem, quando mapeada, convertido pelo câmbio atual). "
-            "Nas ADRs de balcão mapeadas, o P/L projetado é o da ação na bolsa de origem. "
-            "Dívida líquida negativa (em verde) = caixa líquido, a empresa tem mais caixa do que dívida; "
-            "Dív. Líq./EBITDA fica em branco quando o EBITDA é negativo, Dív. Líq./Patrimônio quando o patrimônio é negativo, "
-            "e as duas ficam em branco para bancos, em que dívida e EBITDA não se aplicam (o mesmo vale para FCO e FCF yield). "
-            "A mediana de alavancagem considera todos os valores. "
-            "FCO convertido para US$ pelo câmbio atual. O free cash flow do FCF yield é o do Yahoo, que é o FCF alavancado "
-            "(já descontados juros e outros itens), por isso costuma ser menor que FCO − Capex; a mediana do FCF yield considera todos os valores. "
-            "Dados atualizados a cada 6 horas."
-        )
+        with sub_report:
+            st.markdown("### Relatório — Ranking fundamentalista por setor")
+            st.caption(
+                "Para cada setor, as empresas são ordenadas da que tem os melhores múltiplos fundamentalistas para a pior. "
+                "A análise do Claude lê a tabela de cada setor, monta o ranking pesando os indicadores de acordo com o "
+                "setor e justifica cada posição; o ranking quantitativo, logo abaixo de cada setor, é calculado na hora."
+            )
+
+            # Indicadores do ranking quantitativo: True = maior é melhor
+            score_metrics = {
+                "P/L": False,
+                "P/L projetado": False,
+                "EV/EBITDA": False,
+                "FCF yield (%)": True,
+                "ROE (%)": True,
+                "Dív. Líq./EBITDA": False,
+                "Dív. Líq./Patrimônio": False,
+            }
+            # Múltiplos de preço negativos (prejuízo / EBITDA negativo) contam como o pior valor do grupo
+            price_multiples = {"P/L", "P/L projetado", "EV/EBITDA"}
+
+            def quant_ranking(df):
+                scores = pd.DataFrame(index=df.index)
+                for col, higher_better in score_metrics.items():
+                    values = df[col].astype(float)
+                    if col in price_multiples:
+                        values = values.where(values.isna() | (values > 0), float("inf"))
+                    elif col in leverage_format:
+                        # Caixa líquido (valor negativo) é igualmente bom: não premia quem tem caixa enorme sobre EBITDA pequeno
+                        values = values.clip(lower=0)
+                    scores[col] = (values if higher_better else -values).rank(pct=True)
+                available = scores.notna().sum(axis=1)
+                out = df.copy()
+                out["Nota (0-100)"] = (scores.mean(axis=1) * 100).where(available >= 3)
+                out = out.sort_values("Nota (0-100)", ascending=False, na_position="last").reset_index(drop=True)
+                out.insert(0, "Posição", [f"{i}º" if pd.notna(v) else "—" for i, v in enumerate(out["Nota (0-100)"], start=1)])
+                return out
+
+            report_groups = {g: df for g, df in group_tables.items() if "ETFs" not in g}
+
+            # Relatório escrito pelo Claude (Claude Code, pelo plano mensal) a partir das tabelas de uma data;
+            # fica salvo em multiples_report.json e é atualizado a pedido, sem chamada de API pelo app
+            import json
+            report_path = BASE_DIR / "multiples_report.json"
+            try:
+                saved_report = json.loads(report_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                saved_report = {}
+            ai_results = saved_report.get("setores", {})
+            if ai_results:
+                report_date = pd.to_datetime(saved_report.get("gerado_em")).strftime("%d/%m/%Y")
+                st.info(
+                    f"Análise escrita pelo Claude em {report_date}, com os múltiplos dessa data. As justificativas citam "
+                    "os números daquele dia, que podem ter mudado desde então; o ranking quantitativo usa os dados de "
+                    "agora. Para atualizar a análise, peça ao Claude Code para refazer o relatório da aba Múltiplos."
+                )
+            else:
+                st.info("Ainda não há análise salva. Peça ao Claude Code para gerar o relatório da aba Múltiplos.")
+
+            def color_score(v):
+                if pd.isna(v):
+                    return ""
+                return "color: #26a69a" if v >= 66.7 else "color: #ef5350" if v < 33.3 else ""
+
+            score_cols = ["Posição", "Nome", "Ticker", "Nota (0-100)", *score_metrics]
+            score_column_config = {
+                "Posição": st.column_config.Column(width=80, pinned=True),
+                **{k: v for k, v in multiples_column_config.items() if k in ("Nome", "Ticker")},
+                "Nota (0-100)": st.column_config.Column(width=120),
+                **{c: st.column_config.Column(width=150) for c in score_metrics},
+            }
+
+            for group_name, df in report_groups.items():
+                st.markdown(f"#### {group_name}")
+                ranked = quant_ranking(df)
+                ai = ai_results.get(group_name)
+                if ai:
+                    st.markdown(f"**Análise do Claude:** {ai['resumo']}")
+                    names = dict(zip(df["Ticker"], df["Nome"]))
+                    ai_rows, seen = [], set()
+                    for item in ai["ranking"]:
+                        ticker = item["ticker"].strip().upper()
+                        if ticker in names and ticker not in seen:
+                            seen.add(ticker)
+                            ai_rows.append({"Ticker": ticker, "Justificativa": item["justificativa"]})
+                    # Empresas que entraram no setor depois do relatório vão para o fim
+                    ai_rows += [{"Ticker": t, "Justificativa": "Entrou no setor depois do relatório; ainda sem análise."} for t in names if t not in seen]
+                    df_ai = pd.DataFrame(ai_rows)
+                    df_ai.insert(0, "Posição", [f"{i}º" for i in range(1, len(df_ai) + 1)])
+                    df_ai.insert(1, "Nome", df_ai["Ticker"].map(names))
+                    quant_pos = dict(zip(ranked["Ticker"], ranked["Posição"]))
+                    df_ai["Rank quantitativo"] = df_ai["Ticker"].map(quant_pos)
+                    st.dataframe(
+                        df_ai,
+                        width="stretch",
+                        hide_index=True,
+                        column_config={
+                            "Posição": st.column_config.Column(width=80, pinned=True),
+                            "Nome": st.column_config.Column(width=260, pinned=True),
+                            "Ticker": st.column_config.Column(width=90),
+                            "Justificativa": st.column_config.Column(width=700),
+                            "Rank quantitativo": st.column_config.Column(width=140),
+                        },
+                    )
+
+                with st.expander("Ranking quantitativo", expanded=not ai):
+                    st.dataframe(
+                        ranked[score_cols].style
+                            .format({k: v for k, v in {**multiples_format, **leverage_format}.items() if k in score_cols}, na_rep="—")
+                            .format({"Nota (0-100)": "{:.0f}"}, na_rep="—")
+                            .map(color_multiple, subset=[c for c in multiples_format if c in score_cols])
+                            .map(color_leverage, subset=list(leverage_format))
+                            .map(color_score, subset=["Nota (0-100)"]),
+                        width="stretch",
+                        hide_index=True,
+                        column_config=score_column_config,
+                    )
+
+            st.caption(
+                "Ranking quantitativo: em cada setor, cada indicador vira um percentil (0 = pior do grupo, 1 = melhor): "
+                "P/L, P/L projetado, EV/EBITDA, Dív. Líq./EBITDA e Dív. Líq./Patrimônio quanto menores melhor; FCF yield e "
+                "ROE quanto maiores melhor. P/L ou EV/EBITDA negativos contam como o pior valor do grupo, e toda empresa com caixa líquido empata como a melhor em endividamento. A nota é a média "
+                "dos percentis × 100, com pesos iguais, e só é calculada com pelo menos 3 indicadores disponíveis. "
+                "Nota em verde: terço de cima; em vermelho: terço de baixo. A análise do Claude pondera os indicadores de "
+                "acordo com o setor, então pode ordenar diferente; a coluna Rank quantitativo mostra a comparação. "
+                "ETFs ficam de fora. Não é recomendação de investimento."
+            )
 
 # ── Tab 12 — Relative Value ──────────────────────────────────────────────────
 if tab12.open:
@@ -4172,3 +4338,209 @@ if tab13.open:
                 if yahoo_a.endswith(".SA") != yahoo_b.endswith(".SA"):
                     rel_caption += " Atenção: os ETFs estão em moedas diferentes (R$ e US$), então a comparação não inclui o câmbio."
                 st.caption(rel_caption)
+
+
+if tab14.open:
+    with tab14:
+        st.subheader("Recomendações Analistas — Empresas do BB Breakout Scanner")
+        st.caption(
+            "Quantos analistas recomendam comprar, manter ou vender cada ação no mês atual, e o preço-alvo de 12 meses "
+            "do consenso. Fonte: Yahoo Finance."
+        )
+
+        @st.cache_data(ttl=21600)
+        def fetch_analyst_recommendations(tickers):
+            from concurrent.futures import ThreadPoolExecutor
+
+            def fetch_one(ticker):
+                try:
+                    tk = yf.Ticker(ticker)
+                    info = tk.info
+                except Exception:
+                    return ticker, None
+                if info.get("quoteType") == "ETF":
+                    return ticker, "ETF"
+                price = info.get("currentPrice") or info.get("regularMarketPrice")
+                # ADRs de balcão têm poucos analistas e preço-alvo na escala errada: usa a ação na bolsa de origem
+                home_ticker = ADR_HOME_LISTINGS.get(ticker)
+                source, source_info, note = tk, info, ""
+                if home_ticker:
+                    try:
+                        source = yf.Ticker(home_ticker)
+                        source_info = source.info
+                        note = f"Recomendações e potencial de {home_ticker}"
+                    except Exception:
+                        source, source_info = tk, info
+                counts = {"Compra forte": 0, "Compra": 0, "Manter": 0, "Venda": 0, "Venda forte": 0}
+                try:
+                    recs = source.recommendations
+                    current = recs[recs["period"] == "0m"]
+                    if not current.empty:
+                        row = current.iloc[0]
+                        counts = {
+                            "Compra forte": int(row.get("strongBuy", 0)),
+                            "Compra": int(row.get("buy", 0)),
+                            "Manter": int(row.get("hold", 0)),
+                            "Venda": int(row.get("sell", 0)),
+                            "Venda forte": int(row.get("strongSell", 0)),
+                        }
+                except Exception:
+                    pass
+                total = sum(counts.values())
+
+                source_price = source_info.get("currentPrice") or source_info.get("regularMarketPrice")
+                target_mean = source_info.get("targetMeanPrice")
+                target_low = source_info.get("targetLowPrice")
+                target_high = source_info.get("targetHighPrice")
+                upside = target_mean / source_price * 100 - 100 if target_mean and source_price else None
+                if home_ticker and price and source_price:
+                    # Preço-alvo na escala da ADR: mesmo potencial da ação de origem aplicado ao preço da ADR
+                    scale = price / source_price
+                    target_mean, target_low, target_high = (
+                        v * scale if v else None for v in (target_mean, target_low, target_high)
+                    )
+
+                return ticker, {
+                    **counts,
+                    "Analistas": total,
+                    "Moeda": info.get("currency") or "",
+                    "Preço atual": price,
+                    "Preço-alvo médio": target_mean,
+                    "Preço-alvo mín.": target_low,
+                    "Preço-alvo máx.": target_high,
+                    "Potencial (%)": upside,
+                    "Analistas (alvo)": source_info.get("numberOfAnalystOpinions"),
+                    "Obs.": note,
+                }
+
+            with ThreadPoolExecutor(max_workers=8) as executor:
+                return dict(executor.map(fetch_one, tickers))
+
+        all_analyst_tickers = tuple(dict.fromkeys(
+            ticker for group_tickers in RADAR_GROUPS.values() for ticker in group_tickers
+        ))
+        with st.spinner(f"Buscando recomendações de {len(all_analyst_tickers)} ativos..."):
+            analyst_data = fetch_analyst_recommendations(all_analyst_tickers)
+
+        rec_cols = ["Compra forte", "Compra", "Manter", "Venda", "Venda forte"]
+        rec_weights = dict(zip(rec_cols, range(1, 6)))
+
+        def consensus_label(score):
+            if pd.isna(score):
+                return "—"
+            for limit, label in ((1.5, "Compra forte"), (2.5, "Compra"), (3.5, "Manter"), (4.5, "Venda")):
+                if score < limit:
+                    return label
+            return "Venda forte"
+
+        def add_rec_stats(df):
+            df["% Compra"] = (df["Compra forte"] + df["Compra"]) / df["Analistas"].where(df["Analistas"] > 0) * 100
+            df["% Venda"] = (df["Venda"] + df["Venda forte"]) / df["Analistas"].where(df["Analistas"] > 0) * 100
+            df["Nota (1-5)"] = sum(df[c] * w for c, w in rec_weights.items()) / df["Analistas"].where(df["Analistas"] > 0)
+            df["Consenso"] = df["Nota (1-5)"].map(consensus_label)
+            return df
+
+        def color_signed(v):
+            if pd.isna(v):
+                return ""
+            return "color: #26a69a" if v > 0 else "color: #ef5350" if v < 0 else ""
+
+        def color_consensus(v):
+            return {
+                "Compra forte": "color: #26a69a; font-weight: bold",
+                "Compra": "color: #26a69a",
+                "Venda": "color: #ef5350",
+                "Venda forte": "color: #ef5350; font-weight: bold",
+            }.get(v, "")
+
+        price_format = {"Preço atual": "{:,.2f}", "Preço-alvo médio": "{:,.2f}", "Preço-alvo mín.": "{:,.2f}", "Preço-alvo máx.": "{:,.2f}"}
+        rec_format = {
+            **{c: "{:.0f}" for c in [*rec_cols, "Analistas", "Analistas (alvo)"]},
+            "% Compra": "{:.0f}%",
+            "% Venda": "{:.0f}%",
+            "Nota (1-5)": "{:.2f}",
+            "Potencial (%)": "{:+.1f}%",
+            **price_format,
+        }
+        analyst_column_config = {
+            "Nome": st.column_config.Column(width=260, pinned=True),
+            "Ticker": st.column_config.Column(width=90, pinned=True),
+            "Grupo": st.column_config.Column(width=300, pinned=True),
+            **{c: st.column_config.Column(width=105) for c in [*rec_cols, "Analistas", "% Compra", "% Venda", "Nota (1-5)"]},
+            "Consenso": st.column_config.Column(width=120),
+            "Moeda": st.column_config.Column(width=75),
+            **{c: st.column_config.Column(width=130) for c in [*price_format, "Potencial (%)", "Analistas (alvo)"]},
+            "Obs.": st.column_config.Column(width=280),
+        }
+        empty_row = {**{c: 0 for c in rec_cols}, "Analistas": 0, "Moeda": "", "Preço atual": None,
+                     "Preço-alvo médio": None, "Preço-alvo mín.": None, "Preço-alvo máx.": None,
+                     "Potencial (%)": None, "Analistas (alvo)": None, "Obs.": "Sem dados"}
+
+        summary_rows = []
+        for group_name, group_tickers in RADAR_GROUPS.items():
+            if "ETFs" in group_name:
+                continue  # ETFs não têm cobertura de analistas (BOVA11/SMAL11 nem vêm marcados como ETF no Yahoo)
+            rows = []
+            for ticker in group_tickers:
+                data = analyst_data.get(ticker)
+                if data == "ETF":
+                    continue  # ETFs não têm cobertura de analistas
+                rows.append({"Nome": RADAR_COMPANY_NAMES.get(ticker, ticker), "Ticker": ticker, **(data or empty_row)})
+            if not rows:
+                continue
+            st.markdown(f"### {group_name}")
+            df_group = pd.DataFrame(rows)
+            for col in [*rec_cols, "Analistas", *price_format, "Potencial (%)", "Analistas (alvo)"]:
+                df_group[col] = pd.to_numeric(df_group[col], errors="coerce")
+            df_group.loc[df_group["Analistas"] == 0, "Obs."] = df_group["Obs."].replace("", "Sem cobertura de analistas")
+            df_group = add_rec_stats(df_group)
+
+            # Total do grupo: soma das recomendações; potencial pela mediana
+            total_row = {"Nome": "Total / Mediana", "Ticker": "", **{c: df_group[c].sum() for c in [*rec_cols, "Analistas"]},
+                         "Moeda": "", "Potencial (%)": df_group["Potencial (%)"].median(),
+                         "Analistas (alvo)": df_group["Analistas (alvo)"].sum(), "Obs.": ""}
+            df_total = add_rec_stats(pd.DataFrame([total_row]))
+            summary_rows.append({"Grupo": group_name, **{k: df_total.iloc[0][k] for k in
+                                 [*rec_cols, "Analistas", "% Compra", "% Venda", "Nota (1-5)", "Consenso", "Potencial (%)"]}})
+            df_group = pd.concat([df_group, df_total], ignore_index=True)
+
+            show_obs = df_group["Obs."].fillna("").astype(bool).any()
+            columns = ["Nome", "Ticker", "Analistas", *rec_cols, "% Compra", "% Venda", "Nota (1-5)", "Consenso",
+                       "Moeda", "Preço atual", "Preço-alvo médio", "Preço-alvo mín.", "Preço-alvo máx.",
+                       "Potencial (%)", "Analistas (alvo)"] + (["Obs."] if show_obs else [])
+            st.dataframe(
+                df_group[columns].style
+                    .format(rec_format, na_rep="—")
+                    .map(color_signed, subset=["Potencial (%)"])
+                    .map(color_consensus, subset=["Consenso"])
+                    .apply(
+                        lambda row: ["font-weight: bold" if row["Nome"] == "Total / Mediana" else "" for _ in row],
+                        axis=1,
+                    ),
+                width="stretch",
+                hide_index=True,
+                column_config={k: v for k, v in analyst_column_config.items() if k in columns},
+            )
+
+        st.markdown("---")
+        st.markdown("### Resumo por grupo")
+        df_summary = pd.DataFrame(summary_rows)
+        st.dataframe(
+            df_summary.style
+                .format({k: v for k, v in rec_format.items() if k in df_summary.columns}, na_rep="—")
+                .map(color_signed, subset=["Potencial (%)"])
+                .map(color_consensus, subset=["Consenso"]),
+            width="stretch",
+            hide_index=True,
+            column_config={k: v for k, v in analyst_column_config.items() if k in df_summary.columns},
+        )
+        st.caption(
+            "Analistas = número de recomendações no mês atual (Compra forte + Compra + Manter + Venda + Venda forte). "
+            "Nota (1-5): média ponderada das recomendações, de 1 = Compra forte a 5 = Venda forte; o Consenso vem dessa nota "
+            "(abaixo de 1,5 Compra forte, 1,5–2,5 Compra, 2,5–3,5 Manter, 3,5–4,5 Venda, acima Venda forte). "
+            "Preço-alvo = consenso para 12 meses, na moeda da ação; Potencial = preço-alvo médio / preço atual − 1. "
+            "Analistas (alvo) = quantos analistas publicaram preço-alvo, que pode ser diferente do número de recomendações. "
+            "Nas ADRs de balcão mapeadas, as recomendações e o potencial são os da ação na bolsa de origem, e o preço-alvo "
+            "é convertido para a escala da ADR. Na linha Total / Mediana, as recomendações são somadas e o potencial é a "
+            "mediana do grupo. ETFs ficam de fora, porque não têm cobertura de analistas. Dados atualizados a cada 6 horas."
+        )
