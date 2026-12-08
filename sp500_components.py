@@ -1,23 +1,30 @@
 """
 S&P 500 Index Components — Lista estática de referência
-Composição e pesos do índice em 08/09/2026 — 503 papéis.
-Fontes cruzadas: slickcharts.com/sp500 (pesos) e a lista de constituintes da
-Wikipédia (tickers, nomes e setor GICS oficial), que batem exatamente.
-Os pesos vêm arredondados a 2 casas na origem, então somam 100.09%.
+Composição atualizada em 08/12/2026 — 503 papéis.
+Fontes cruzadas: slickcharts.com/sp500 (pesos aproximados), S&P Dow Jones Indices
+e Wikipédia (tickers, nomes e setor GICS oficial).
 Berkshire e Brown-Forman aparecem como BRK-B e BF-B: é a forma que o Yahoo
 Finance aceita, e o app usa o ticker também como símbolo de download.
+
+Mudanças efetivadas desde 08/09/2026:
+- 21/09/2026 (Q3): entraram BE, P (Everpure), ILMN; saíram TAP, TTD, BLDR.
+- 01–06/10/2026: entrou VYLR (spin-off Corteva); saiu CTVA.
+- 06/10/2026: entrou TWLO; saiu WBD (aquisição pela Paramount Skydance).
+- 30/10–04/11/2026: entrou OKTA; saiu KVUE (aquisição pela Kimberly-Clark).
+- 02/12/2026: entrou SN; saiu AES (aquisição).
+- 04/12/2026: entrou RKT; saiu TECH (aquisição pela Merck KGaA).
+- Nome de VMRK corrigido para Vivmark Residential, Inc.
 
 Cadência do índice: a composição muda a qualquer momento, por decisão do comitê
 da S&P Dow Jones (fusão, aquisição, perda de elegibilidade) — não há calendário
 fixo. Já os pesos mudam todo dia com o preço; o rebalanceamento trimestral
 (terceira sexta-feira de março, junho, setembro e dezembro) apenas atualiza
 ações em circulação e free float.
-Ou seja: a lista de tickers envelhece devagar, os pesos envelhecem rápido.
 """
 
 # (ticker, nome_da_empresa, setor, peso_pct)
 SP500_COMPONENTS = [
-    # ── Information Technology — 36.86% (73 papéis) ─────────────────────────────
+    # ── Information Technology — 37.03% (76 papéis) ─────────────────────────────
     ("NVDA",  "NVIDIA Corporation",                              "Information Technology", 7.81),
     ("AAPL",  "Apple Inc.",                                      "Information Technology", 6.61),
     ("MSFT",  "Microsoft Corporation",                           "Information Technology", 5.23),
@@ -67,10 +74,13 @@ SP500_COMPONENTS = [
     ("ADSK",  "Autodesk, Inc.",                                  "Information Technology", 0.06),
     ("FLEX",  "Flex Ltd.",                                       "Information Technology", 0.06),
     ("MCHP",  "Microchip Technology Incorporated",               "Information Technology", 0.06),
+    ("OKTA",  "Okta, Inc.",                                      "Information Technology", 0.06),
+    ("P",     "Everpure, Inc.",                                  "Information Technology", 0.06),
     ("ROP",   "Roper Technologies, Inc.",                        "Information Technology", 0.06),
     ("WDAY",  "Workday, Inc.",                                   "Information Technology", 0.06),
     ("JBL",   "Jabil Inc.",                                      "Information Technology", 0.05),
     ("NTAP",  "NetApp, Inc.",                                    "Information Technology", 0.05),
+    ("TWLO",  "Twilio Inc.",                                     "Information Technology", 0.05),
     ("CTSH",  "Cognizant Technology Solutions Corporation",      "Information Technology", 0.04),
     ("HPQ",   "HP Inc.",                                         "Information Technology", 0.04),
     ("ON",    "ON Semiconductor Corporation",                    "Information Technology", 0.04),
@@ -92,7 +102,7 @@ SP500_COMPONENTS = [
     ("TYL",   "Tyler Technologies, Inc.",                        "Information Technology", 0.02),
     ("ZBRA",  "Zebra Technologies Corporation",                  "Information Technology", 0.02),
 
-    # ── Financials — 12.41% (76 papéis) ─────────────────────────────────────────
+    # ── Financials — 12.48% (77 papéis) ─────────────────────────────────────────
     ("BRK-B", "Berkshire Hathaway Inc.",                         "Financials",             1.55),
     ("JPM",   "JPMorgan Chase & Co.",                            "Financials",             1.35),
     ("V",     "Visa Inc.",                                       "Financials",             0.99),
@@ -133,6 +143,7 @@ SP500_COMPONENTS = [
     ("COIN",  "Coinbase Global, Inc.",                           "Financials",             0.07),
     ("FITB",  "Fifth Third Bancorp",                             "Financials",             0.07),
     ("PYPL",  "PayPal Holdings, Inc.",                           "Financials",             0.07),
+    ("RKT",   "Rocket Companies, Inc.",                          "Financials",             0.07),
     ("XYZ",   "Block, Inc.",                                     "Financials",             0.07),
     ("AIG",   "American International Group, Inc.",              "Financials",             0.06),
     ("IBKR",  "Interactive Brokers Group, Inc.",                 "Financials",             0.06),
@@ -170,7 +181,7 @@ SP500_COMPONENTS = [
     ("JKHY",  "Jack Henry & Associates, Inc.",                   "Financials",             0.02),
     ("FDS",   "FactSet Research Systems Inc.",                   "Financials",             0.01),
 
-    # ── Communication Services — 10.44% (24 papéis) ─────────────────────────────
+    # ── Communication Services — 10.33% (22 papéis) ─────────────────────────────
     ("GOOGL", "Alphabet Inc. (Class A)",                         "Communication Services", 3.05),
     ("GOOG",  "Alphabet Inc. (Class C)",                         "Communication Services", 2.84),
     ("META",  "Meta Platforms, Inc.",                            "Communication Services", 2.25),
@@ -181,7 +192,6 @@ SP500_COMPONENTS = [
     ("T",     "AT&T Inc.",                                       "Communication Services", 0.25),
     ("APP",   "AppLovin Corporation",                            "Communication Services", 0.15),
     ("CMCSA", "Comcast Corporation",                             "Communication Services", 0.13),
-    ("WBD",   "Warner Bros. Discovery, Inc.",                    "Communication Services", 0.10),
     ("LYV",   "Live Nation Entertainment, Inc.",                 "Communication Services", 0.06),
     ("TTWO",  "Take-Two Interactive Software, Inc.",             "Communication Services", 0.06),
     ("ECHO",  "EchoStar Corporation",                            "Communication Services", 0.04),
@@ -194,9 +204,8 @@ SP500_COMPONENTS = [
     ("PSKY",  "Paramount Skydance Corporation",                  "Communication Services", 0.02),
     ("TKO",   "TKO Group Holdings, Inc.",                        "Communication Services", 0.02),
     ("NWS",   "News Corporation (Class B)",                      "Communication Services", 0.01),
-    ("TTD",   "The Trade Desk, Inc.",                            "Communication Services", 0.01),
 
-    # ── Consumer Discretionary — 9.62% (47 papéis) ──────────────────────────────
+    # ── Consumer Discretionary — 9.68% (48 papéis) ──────────────────────────────
     ("AMZN",  "Amazon.com, Inc.",                                "Consumer Discretionary", 3.97),
     ("TSLA",  "Tesla, Inc.",                                     "Consumer Discretionary", 2.07),
     ("HD",    "The Home Depot, Inc.",                            "Consumer Discretionary", 0.45),
@@ -221,6 +230,7 @@ SP500_COMPONENTS = [
     ("CMG",   "Chipotle Mexican Grill, Inc.",                    "Consumer Discretionary", 0.07),
     ("EBAY",  "eBay Inc.",                                       "Consumer Discretionary", 0.07),
     ("DHI",   "D.R. Horton, Inc.",                               "Consumer Discretionary", 0.06),
+    ("SN",    "SharkNinja, Inc.",                                "Consumer Discretionary", 0.06),
     ("YUM",   "Yum! Brands, Inc.",                               "Consumer Discretionary", 0.06),
     ("CCL",   "Carnival Corporation Ltd.",                       "Consumer Discretionary", 0.05),
     ("EXPE",  "Expedia Group, Inc.",                             "Consumer Discretionary", 0.05),
@@ -245,7 +255,7 @@ SP500_COMPONENTS = [
     ("NCLH",  "Norwegian Cruise Line Holdings Ltd.",             "Consumer Discretionary", 0.01),
     ("WYNN",  "Wynn Resorts, Limited",                           "Consumer Discretionary", 0.01),
 
-    # ── Health Care — 8.91% (59 papéis) ─────────────────────────────────────────
+    # ── Health Care — 8.94% (59 papéis) ─────────────────────────────────────────
     ("LLY",   "Eli Lilly and Company",                           "Health Care",            1.44),
     ("JNJ",   "Johnson & Johnson",                               "Health Care",            0.93),
     ("ABBV",  "AbbVie Inc.",                                     "Health Care",            0.63),
@@ -283,6 +293,7 @@ SP500_COMPONENTS = [
     ("BIIB",  "Biogen Inc.",                                     "Health Care",            0.05),
     ("CNC",   "Centene Corporation",                             "Health Care",            0.05),
     ("DXCM",  "DexCom, Inc.",                                    "Health Care",            0.05),
+    ("ILMN",  "Illumina, Inc.",                                  "Health Care",            0.05),
     ("RMD",   "ResMed Inc.",                                     "Health Care",            0.05),
     ("DGX",   "Quest Diagnostics Incorporated",                  "Health Care",            0.04),
     ("GEHC",  "GE HealthCare Technologies Inc.",                 "Health Care",            0.04),
@@ -301,12 +312,11 @@ SP500_COMPONENTS = [
     ("DVA",   "DaVita Inc.",                                     "Health Care",            0.02),
     ("RVTY",  "Revvity, Inc.",                                   "Health Care",            0.02),
     ("SOLV",  "Solventum Corporation",                           "Health Care",            0.02),
-    ("TECH",  "Bio-Techne Corporation",                          "Health Care",            0.02),
     ("HSIC",  "Henry Schein, Inc.",                              "Health Care",            0.01),
     ("PODD",  "Insulet Corporation",                             "Health Care",            0.01),
     ("UHS",   "Universal Health Services, Inc.",                 "Health Care",            0.01),
 
-    # ── Industrials — 8.07% (83 papéis) ─────────────────────────────────────────
+    # ── Industrials — 8.15% (83 papéis) ─────────────────────────────────────────
     ("CAT",   "Caterpillar Inc.",                                "Industrials",            0.54),
     ("GE",    "GE Aerospace",                                    "Industrials",            0.50),
     ("RTX",   "RTX Corporation",                                 "Industrials",            0.39),
@@ -337,6 +347,7 @@ SP500_COMPONENTS = [
     ("NOC",   "Northrop Grumman Corporation",                    "Industrials",            0.11),
     ("NSC",   "Norfolk Southern Corporation",                    "Industrials",            0.11),
     ("RSG",   "Republic Services, Inc.",                         "Industrials",            0.10),
+    ("BE",    "Bloom Energy Corporation",                        "Industrials",            0.09),
     ("GWW",   "W.W. Grainger, Inc.",                             "Industrials",            0.09),
     ("HON",   "Honeywell International Inc.",                    "Industrials",            0.09),
     ("PCAR",  "PACCAR Inc",                                      "Industrials",            0.09),
@@ -388,10 +399,9 @@ SP500_COMPONENTS = [
     ("SWK",   "Stanley Black & Decker, Inc.",                    "Industrials",            0.02),
     ("TXT",   "Textron Inc.",                                    "Industrials",            0.02),
     ("AOS",   "A. O. Smith Corporation",                         "Industrials",            0.01),
-    ("BLDR",  "Builders FirstSource, Inc.",                      "Industrials",            0.01),
     ("PNR",   "Pentair plc",                                     "Industrials",            0.01),
 
-    # ── Consumer Staples — 4.92% (34 papéis) ────────────────────────────────────
+    # ── Consumer Staples — 4.93% (33 papéis) ────────────────────────────────────
     ("WMT",   "Walmart Inc.",                                    "Consumer Staples",       1.20),
     ("COST",  "Costco Wholesale Corporation",                    "Consumer Staples",       0.58),
     ("KO",    "The Coca-Cola Company",                           "Consumer Staples",       0.54),
@@ -403,13 +413,13 @@ SP500_COMPONENTS = [
     ("MDLZ",  "Mondelez International, Inc.",                    "Consumer Staples",       0.11),
     ("TGT",   "Target Corporation",                              "Consumer Staples",       0.11),
     ("CL",    "Colgate-Palmolive Company",                       "Consumer Staples",       0.10),
+    ("VYLR",  "Vylor, Inc.",                                     "Consumer Staples",       0.07),
     ("ADM",   "Archer-Daniels-Midland Company",                  "Consumer Staples",       0.06),
     ("KDP",   "Keurig Dr Pepper Inc.",                           "Consumer Staples",       0.06),
     ("EL",    "The Estée Lauder Companies Inc.",                 "Consumer Staples",       0.05),
     ("HSY",   "The Hershey Company",                             "Consumer Staples",       0.05),
     ("KMB",   "Kimberly-Clark Corporation",                      "Consumer Staples",       0.05),
     ("KR",    "The Kroger Co.",                                  "Consumer Staples",       0.05),
-    ("KVUE",  "Kenvue Inc.",                                     "Consumer Staples",       0.05),
     ("SYY",   "Sysco Corporation",                               "Consumer Staples",       0.05),
     ("CASY",  "Casey's General Stores, Inc.",                    "Consumer Staples",       0.04),
     ("DG",    "Dollar General Corporation",                      "Consumer Staples",       0.04),
@@ -425,7 +435,6 @@ SP500_COMPONENTS = [
     ("HRL",   "Hormel Foods Corporation",                        "Consumer Staples",       0.02),
     ("MKC",   "McCormick & Company, Incorporated",               "Consumer Staples",       0.02),
     ("SJM",   "The J. M. Smucker Company",                       "Consumer Staples",       0.02),
-    ("TAP",   "Molson Coors Beverage Company",                   "Consumer Staples",       0.01),
 
     # ── Energy — 3.39% (21 papéis) ──────────────────────────────────────────────
     ("XOM",   "ExxonMobil Holdings Corporation",                 "Energy",                 0.94),
@@ -450,7 +459,7 @@ SP500_COMPONENTS = [
     ("EXE",   "Expand Energy Corporation",                       "Energy",                 0.03),
     ("APA",   "APA Corporation",                                 "Energy",                 0.02),
 
-    # ── Utilities — 1.99% (31 papéis) ───────────────────────────────────────────
+    # ── Utilities — 1.97% (30 papéis) ───────────────────────────────────────────
     ("NEE",   "NextEra Energy, Inc.",                            "Utilities",              0.25),
     ("CEG",   "Constellation Energy Corporation",                "Utilities",              0.15),
     ("SO",    "The Southern Company",                            "Utilities",              0.15),
@@ -480,7 +489,6 @@ SP500_COMPONENTS = [
     ("EVRG",  "Evergy, Inc.",                                    "Utilities",              0.03),
     ("LNT",   "Alliant Energy Corporation",                      "Utilities",              0.03),
     ("NI",    "NiSource Inc.",                                   "Utilities",              0.03),
-    ("AES",   "The AES Corporation",                             "Utilities",              0.02),
     ("PNW",   "Pinnacle West Capital Corporation",               "Utilities",              0.02),
 
     # ── Real Estate — 1.75% (30 papéis) ─────────────────────────────────────────
@@ -492,7 +500,7 @@ SP500_COMPONENTS = [
     ("SPG",   "Simon Property Group, Inc.",                      "Real Estate",            0.10),
     ("O",     "Realty Income Corporation",                       "Real Estate",            0.08),
     ("PSA",   "Public Storage",                                  "Real Estate",            0.08),
-    ("VMRK",  "AvalonBay Communities, Inc.",                     "Real Estate",            0.07),
+    ("VMRK",  "Vivmark Residential, Inc.",                       "Real Estate",            0.07),
     ("VTR",   "Ventas, Inc.",                                    "Real Estate",            0.07),
     ("CBRE",  "CBRE Group, Inc.",                                "Real Estate",            0.06),
     ("CCI",   "Crown Castle Inc.",                               "Real Estate",            0.05),
@@ -515,7 +523,7 @@ SP500_COMPONENTS = [
     ("ARE",   "Alexandria Real Estate Equities, Inc.",           "Real Estate",            0.01),
     ("FRT",   "Federal Realty Investment Trust",                 "Real Estate",            0.01),
 
-    # ── Materials — 1.73% (25 papéis) ───────────────────────────────────────────
+    # ── Materials — 1.65% (24 papéis) ───────────────────────────────────────────
     ("LIN",   "Linde plc",                                       "Materials",              0.31),
     ("NEM",   "Newmont Corporation",                             "Materials",              0.19),
     ("FCX",   "Freeport-McMoRan Inc.",                           "Materials",              0.16),
@@ -523,7 +531,6 @@ SP500_COMPONENTS = [
     ("SHW",   "The Sherwin-Williams Company",                    "Materials",              0.11),
     ("APD",   "Air Products and Chemicals, Inc.",                "Materials",              0.10),
     ("CRH",   "CRH plc",                                         "Materials",              0.09),
-    ("CTVA",  "Corteva, Inc.",                                   "Materials",              0.08),
     ("NUE",   "Nucor Corporation",                               "Materials",              0.08),
     ("MLM",   "Martin Marietta Materials, Inc.",                 "Materials",              0.05),
     ("STLD",  "Steel Dynamics, Inc.",                            "Materials",              0.05),

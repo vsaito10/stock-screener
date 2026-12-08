@@ -1,16 +1,17 @@
 """
 Nasdaq-100 Index Components — Lista estática de referência
-Composição e pesos do índice em 08/09/2026 — 102 papéis de 101 empresas
+Composição atualizada em 08/12/2026 — 101 papéis de 100 empresas
 (Alphabet entra com duas classes de ação, GOOGL e GOOG).
-Fontes cruzadas: slickcharts.com/nasdaq100 (pesos) e api.nasdaq.com (lista
-oficial de componentes). Setores na nomenclatura GICS.
+Fontes cruzadas: slickcharts.com/nasdaq100 (pesos aproximados), api.nasdaq.com e
+comunicados oficiais da Nasdaq (constituintes). Setores na nomenclatura GICS.
 
-Cadência do índice: a composição é reconstituída uma vez por ano, após o
-fechamento da terceira sexta-feira de dezembro — fora isso, só há substituição
-forçada (aquisição, deslistagem, saída da Nasdaq). Já os pesos mudam todo dia
-com o preço; o rebalanceamento trimestral apenas atualiza ações em circulação,
-free float e os tetos de concentração do índice.
-Ou seja: a lista de tickers envelhece devagar, os pesos envelhecem rápido.
+Mudanças efetivadas desde 08/09/2026:
+- 14/09/2026: saída de KHC (migração de listagem para a NYSE, sem substituição imediata).
+- 09/10/2026: saída de WBD (aquisição pela Paramount Skydance) e entrada de MRNA.
+
+Cadência do índice: desde maio/2026 a metodologia prevê revisões trimestrais,
+reconstituição anual em dezembro e regra de Fast Entry para grandes IPOs, além de
+substituições por eventos corporativos. Já os pesos mudam todo dia com o preço.
 """
 
 # (ticker, nome_da_empresa, setor, peso_pct)
@@ -58,7 +59,7 @@ NASDAQ_COMPONENTS = [
     ("MCHP",  "Microchip Technology Incorporated",     "Information Technology",  0.10),
     ("ROP",   "Roper Technologies, Inc.",              "Information Technology",  0.09),
 
-    # ── Communication Services — 15.72% ─────────────────────────────────
+    # ── Communication Services — 15.55% ─────────────────────────────────
     ("GOOGL", "Alphabet Inc. (Class A)",               "Communication Services",  5.09),
     ("GOOG",  "Alphabet Inc. (Class C)",               "Communication Services",  4.75),
     ("META",  "Meta Platforms, Inc.",                  "Communication Services",  3.76),
@@ -66,7 +67,6 @@ NASDAQ_COMPONENTS = [
     ("TMUS",  "T-Mobile US, Inc.",                     "Communication Services",  0.46),
     ("APP",   "AppLovin Corporation",                  "Communication Services",  0.25),
     ("CMCSA", "Comcast Corporation",                   "Communication Services",  0.22),
-    ("WBD",   "Warner Bros. Discovery, Inc.",          "Communication Services",  0.17),
     ("NBIS",  "Nebius Group N.V.",                     "Communication Services",  0.16),
     ("TTWO",  "Take-Two Interactive Software, Inc.",   "Communication Services",  0.10),
 
@@ -100,7 +100,7 @@ NASDAQ_COMPONENTS = [
     ("ODFL",  "Old Dominion Freight Line, Inc.",       "Industrials",  0.09),
     ("CPRT",  "Copart, Inc.",                          "Industrials",  0.07),
 
-    # ── Consumer Staples — 4.10% ────────────────────────────────────────
+    # ── Consumer Staples — 4.03% ────────────────────────────────────────
     ("WMT",   "Walmart Inc.",                          "Consumer Staples",  2.01),
     ("COST",  "Costco Wholesale Corporation",          "Consumer Staples",  0.96),
     ("PEP",   "PepsiCo, Inc.",                         "Consumer Staples",  0.45),
@@ -108,13 +108,13 @@ NASDAQ_COMPONENTS = [
     ("MDLZ",  "Mondelez International, Inc.",          "Consumer Staples",  0.19),
     ("CCEP",  "Coca-Cola Europacific Partners PLC",    "Consumer Staples",  0.11),
     ("KDP",   "Keurig Dr Pepper Inc.",                 "Consumer Staples",  0.11),
-    ("KHC",   "The Kraft Heinz Company",               "Consumer Staples",  0.07),
 
-    # ── Health Care — 2.10% ─────────────────────────────────────────────
+    # ── Health Care — 2.38% ─────────────────────────────────────────────
     ("AMGN",  "Amgen Inc.",                            "Health Care",  0.51),
     ("GILD",  "Gilead Sciences, Inc.",                 "Health Care",  0.44),
     ("VRTX",  "Vertex Pharmaceuticals Incorporated",   "Health Care",  0.32),
     ("ISRG",  "Intuitive Surgical, Inc.",              "Health Care",  0.30),
+    ("MRNA",  "Moderna, Inc.",                         "Health Care",  0.28),
     ("REGN",  "Regeneron Pharmaceuticals, Inc.",       "Health Care",  0.20),
     ("IDXX",  "IDEXX Laboratories, Inc.",              "Health Care",  0.10),
     ("ALNY",  "Alnylam Pharmaceuticals, Inc.",         "Health Care",  0.08),
