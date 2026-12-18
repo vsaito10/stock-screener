@@ -82,11 +82,12 @@ REGIME_LABELS = {
 }
 
 RADAR_GROUPS = {
-    "💻 Technology": ("AAPL", "GOOGL", "MSFT", "AMZN", "META", "NFLX"),
+    "💻 Technology": ("AAPL", "GOOGL", "MSFT", "AMZN", "META"),
     "🔬 Semiconductors": ("NVDA", "AMD", "AVGO", "MU", "INTC", "MRVL", "TSM", "ARM", "QCOM"),
     "📐 Electronic Design Automation": ("CDNS", "SNPS"),
     "🏭 Semiconductors Equipments": ("AMAT", "LRCX", "KLAC"),
-    "🖥️ Software": ("NET", "PANW", "CRWD", "ZS", "DDOG", "PLTR", "SHOP", "ADBE", "FIG", "CRM", "APP", "SNOW", "NOW", "MDB", "HUBS", "MNDY", "TEAM"),
+    "🖥️ Software": ("DDOG", "PLTR", "SHOP", "ADBE", "FIG", "CRM", "APP", "SNOW", "NOW", "MDB", "HUBS", "MNDY", "TEAM"),
+    "🛡️ Cybersecurity": ("NET", "PANW", "CRWD", "ZS", "FTNT", "OKTA", "RBRK", "CHKP", "NTSK", "SAIL", "S", "QLYS", "VRNS", "TENB", "RPD"),
     "⚡ Electric Utilities": ("CEG", "VST", "TLN", "NRG", "DUK", "SO", "NEE", "D", "ETR", "XEL", "PEG", "AEE", "PCG", "PNW"),
     "🚢 LNG": ("LNG", "VG", "NEXT", "SRE", "ENB", "WMB", "KMI", "TRP", "ET", "DTM"),
     "🔌 Fuel Cells": ("BE", "FCEL", "PLUG", "BLDP"),
@@ -115,6 +116,8 @@ RADAR_GROUPS = {
     "⚛️ Quantum Computers": ("IONQ", "RGTI", "QBTS", "QUBT"),
     "👜 Luxury Retailers": ("LVMUY", "HESAY", "PPRUY", "CFRUY", "CPRI", "TPR"),
     "🚢 Containers": ("AMKBY", "MATX", "ZIM"),
+    "🚛 Less Than Truckload (LTL)": ("ODFL", "XPO", "FDXF", "SAIA", "TFII", "ARCB"),
+    "🎬 Streaming": ("NFLX", "DIS", "CMCSA", "SKYD", "FOX", "STRZ", "AMCX"),
     "🇧🇷 Brazilian Stocks": ("PETR4.SA", "VALE3.SA", "WEGE3.SA", "ITUB4.SA", "AXIA3.SA", "EGIE3.SA", "ENEV3.SA", "EQTL3.SA", "CPLE3.SA", "TAEE11.SA", "ALUP11.SA", "RENT3.SA", "VULC3.SA", "VIVA3.SA"),
     "📦 ETFs": (
         "VOO", "QQQM", "SCHD", "SPMO", "BOVA11.SA", "SMAL11.SA",
@@ -160,9 +163,11 @@ RADAR_COMPANY_NAMES.update({
     "ACHR": "Archer Aviation Inc.",
     "AG": "First Majestic Silver Corp.",
     "ALUP11.SA": "Alupar Investimento S.A.",
+    "AMCX": "AMC Networks Inc.",
     "AMKBY": "A.P. Møller - Mærsk A/S",
     "AMPX": "Amprius Technologies, Inc.",
     "APD": "Air Products and Chemicals, Inc.",
+    "ARCB": "ArcBest Corporation",
     "ASTS": "AST SpaceMobile, Inc.",
     "AXIA3.SA": "Axia Energia S.A.",
     "AZN": "AstraZeneca PLC",
@@ -185,6 +190,7 @@ RADAR_COMPANY_NAMES.update({
     "CDE": "Coeur Mining, Inc.",
     "CDNA": "CareDx, Inc.",
     "CFRUY": "Compagnie Financière Richemont SA",
+    "CHKP": "Check Point Software Technologies Ltd.",
     "CPLE3.SA": "Copel",
     "CPRI": "Capri Holdings Limited",
     "CRSP": "CRISPR Therapeutics AG",
@@ -253,6 +259,7 @@ RADAR_COMPANY_NAMES.update({
     "NNE": "NANO Nuclear Energy Inc.",
     "NTLA": "Intellia Therapeutics, Inc.",
     "NTRA": "Natera, Inc.",
+    "NTSK": "Netskope, Inc.",
     "NVO": "Novo Nordisk A/S",
     "NVS": "Novartis AG",
     "NVT": "nVent Electric plc",
@@ -266,23 +273,30 @@ RADAR_COMPANY_NAMES.update({
     "PSNL": "Personalis, Inc.",
     "QBTS": "D-Wave Quantum Inc.",
     "QGEN": "Qiagen N.V.",
+    "QLYS": "Qualys, Inc.",
     "QQQM": "Invesco NASDAQ 100 ETF",
     "QS": "QuantumScape Corporation",
     "QUBT": "Quantum Computing Inc.",
+    "RBRK": "Rubrik, Inc.",
     "RDW": "Redwire Corporation",
     "RENT3.SA": "Localiza Rent a Car S.A.",
     "RGTI": "Rigetti Computing, Inc.",
     "RHHBY": "Roche Holding AG",
     "RLAY": "Relay Therapeutics, Inc.",
+    "RPD": "Rapid7, Inc.",
     "RVMD": "Revolution Medicines, Inc.",
     "RXRX": "Recursion Pharmaceuticals, Inc.",
     "RYCEY": "Rolls-Royce Holdings plc",
+    "S": "SentinelOne, Inc.",
     "SAFRY": "Safran SA",
+    "SAIA": "Saia, Inc.",
+    "SAIL": "SailPoint, Inc.",
     "SATL": "Satellogic Inc.",
     "SBGSY": "Schneider Electric S.E.",
     "SCHD": "Schwab U.S. Dividend Equity ETF",
     "SDGR": "Schrödinger, Inc.",
     "SILXY": "Silex Systems Limited",
+    "SKYD": "Skydance Corporation",
     "SLDP": "Solid Power, Inc.",
     "SMAL11.SA": "iShares BM&FBOVESPA Small Cap ETF",
     "SMERY": "Siemens Energy AG",
@@ -295,11 +309,14 @@ RADAR_COMPANY_NAMES.update({
     "SPIR": "Spire Global, Inc.",
     "SPMO": "Invesco S&P 500 Momentum ETF",
     "STDN": "Standard Nuclear, Inc.",
+    "STRZ": "Starz Entertainment Corp.",
     "SVM": "Silvercorp Metals Inc.",
     "TAEE11.SA": "Taesa",
     "TAK": "Takeda Pharmaceutical Company Limited",
     "TEAM": "Atlassian Corporation",
     "TEM": "Tempus AI, Inc.",
+    "TENB": "Tenable Holdings, Inc.",
+    "TFII": "TFI International Inc.",
     "TLN": "Talen Energy Corporation",
     "TRP": "TC Energy Corporation",
     "TSM": "Taiwan Semiconductor Manufacturing Company Limited",
@@ -312,6 +329,7 @@ RADAR_COMPANY_NAMES.update({
     "VG": "Venture Global, Inc.",
     "VIVA3.SA": "Vivara Participações S.A.",
     "VOO": "Vanguard S&P 500 ETF",
+    "VRNS": "Varonis Systems, Inc.",
     "VULC3.SA": "Vulcabras S.A.",
     "WEGE3.SA": "WEG S.A.",
     "WEGZY": "WEG S.A. (ADR)",
@@ -329,6 +347,7 @@ RADAR_COMPANY_NAMES.update({
     "XLU": "Utilities Select Sector SPDR Fund (Utilities)",
     "XLV": "Health Care Select Sector SPDR Fund (Saúde)",
     "XLY": "Consumer Discretionary Select Sector SPDR Fund (Consumo discricionário)",
+    "XPO": "XPO, Inc.",
     "YLLXF": "Yellow Cake plc",
     "ZIM": "ZIM Integrated Shipping Services Ltd.",
     "ZS": "Zscaler, Inc.",
@@ -4369,6 +4388,172 @@ def page_multiples():
                     hide_index=True,
                     column_config=score_column_config,
                 )
+
+        # ── Sugestão de Portfólio — 1 Empresa por Setor (Pesos Iguais) ───────
+        st.markdown("---")
+        n_sectors = len(report_groups)
+        eq_weight_preview = 100.0 / n_sectors if n_sectors else 0.0
+        st.markdown(f"### 🎯 Sugestão de Portfólio — 1 por Setor ({n_sectors} ativos, Pesos Iguais)")
+        st.caption(
+            f"Carteira igualitária ({eq_weight_preview:.2f}% por ação) selecionando a 1ª colocada de cada tabela de setor "
+            "(ETFs excluídos). Usa o 1º lugar da análise LLM quando disponível para o setor e o 1º lugar do ranking "
+            "quantitativo ao vivo para setores adicionados após o último relatório."
+        )
+
+        portfolio_metric_cols = ["P/L", "P/L projetado", "EV/EBITDA", "FCF yield (%)", "ROE (%)", "Dív. Líq./EBITDA"]
+        port_rows = []
+        quant_port_rows = []
+        used_main_tickers = set()
+        used_quant_tickers = set()
+
+        for g_name, g_df in report_groups.items():
+            if g_df.empty:
+                continue
+            ranked_g = quant_ranking(g_df)
+            names_g = dict(zip(g_df["Ticker"], g_df["Nome"]))
+            live_by_tk = g_df.set_index("Ticker").to_dict(orient="index")
+            quant_pos_g = dict(zip(ranked_g["Ticker"], ranked_g["Posição"]))
+
+            # 1) Seleção principal: 1º colocado da análise LLM que pertence ao setor (evitando duplicata entre setores);
+            #    se o setor ainda não estiver no JSON, usa o 1º colocado do ranking quantitativo ao vivo.
+            chosen_tk = None
+            chosen_just = ""
+            chosen_source = ""
+            ai_g = ai_results.get(g_name)
+            if ai_g and ai_g.get("ranking"):
+                for item in ai_g["ranking"]:
+                    tk = item["ticker"].strip().upper()
+                    if tk in names_g and tk not in used_main_tickers:
+                        chosen_tk = tk
+                        chosen_just = item.get("justificativa", "")
+                        chosen_source = "Análise LLM"
+                        break
+
+            if chosen_tk is None and not ranked_g.empty:
+                for _, q_row in ranked_g.iterrows():
+                    tk = q_row["Ticker"]
+                    if tk not in used_main_tickers:
+                        chosen_tk = tk
+                        nota_val = q_row.get("Nota (0-100)")
+                        nota_txt = f"nota {nota_val:.0f}/100" if pd.notna(nota_val) else "dados parciais"
+                        chosen_just = f"1º no ranking quantitativo do setor ({nota_txt}); setor ainda sem análise LLM salva."
+                        chosen_source = "Quantitativo (ao vivo)"
+                        break
+
+            if chosen_tk is not None:
+                used_main_tickers.add(chosen_tk)
+                live = live_by_tk.get(chosen_tk, {})
+                port_rows.append({
+                    "Setor": g_name,
+                    "Nome": names_g.get(chosen_tk, chosen_tk),
+                    "Ticker": chosen_tk,
+                    "Origem": chosen_source,
+                    **{c: live.get(c, np.nan) for c in portfolio_metric_cols},
+                    "Rank quant. setor": quant_pos_g.get(chosen_tk, "—"),
+                    "Justificativa": chosen_just,
+                })
+
+            # 2) Seleção puramente quantitativa: 1º do ranking quantitativo ao vivo em cada setor
+            if not ranked_g.empty:
+                for _, q_row in ranked_g.iterrows():
+                    q_tk = q_row["Ticker"]
+                    if q_tk not in used_quant_tickers:
+                        used_quant_tickers.add(q_tk)
+                        quant_port_rows.append({
+                            "Setor": g_name,
+                            "Nome": q_row["Nome"],
+                            "Ticker": q_tk,
+                            "Nota (0-100)": q_row.get("Nota (0-100)", np.nan),
+                            **{c: q_row.get(c, np.nan) for c in score_metrics},
+                        })
+                        break
+
+        if not port_rows:
+            st.info("Sem dados disponíveis para montar o portfólio por setor.")
+        else:
+            df_port = pd.DataFrame(port_rows)
+            equal_weight = 100.0 / len(df_port)
+            df_port.insert(3, "Peso (%)", equal_weight)
+            for c in portfolio_metric_cols:
+                df_port[c] = pd.to_numeric(df_port[c], errors="coerce")
+
+            med_fpe = df_port.loc[df_port["P/L projetado"] > 0, "P/L projetado"].median()
+            med_ev = df_port.loc[df_port["EV/EBITDA"] > 0, "EV/EBITDA"].median()
+            med_fcf = df_port["FCF yield (%)"].median()
+            med_roe = df_port["ROE (%)"].median()
+            llm_count = int((df_port["Origem"] == "Análise LLM").sum())
+            quant_count = len(df_port) - llm_count
+
+            p1, p2, p3, p4, p5 = st.columns(5)
+            p1.metric("Ativos / Setores", f"{len(df_port)}", f"{equal_weight:.2f}% cada", delta_color="off", border=True)
+            p2.metric("Origem da seleção", f"{llm_count} LLM", f"{quant_count} quantitativo" if quant_count else "100% LLM", delta_color="off", border=True)
+            p3.metric("P/L proj. mediano", f"{med_fpe:.1f}x" if pd.notna(med_fpe) else "—", border=True)
+            p4.metric("FCF yield mediano", f"{med_fcf:.2f}%" if pd.notna(med_fcf) else "—", border=True)
+            p5.metric("ROE mediano", f"{med_roe:.1f}%" if pd.notna(med_roe) else "—", border=True)
+
+            port_col_cfg = {
+                "Setor": st.column_config.Column(width=230, pinned=True),
+                "Nome": st.column_config.Column(width=230, pinned=True),
+                "Ticker": st.column_config.Column(width=90, pinned=True),
+                "Peso (%)": st.column_config.NumberColumn("Peso (%)", format="%.2f%%", width=95),
+                "Origem": st.column_config.Column(width=155),
+                **{c: st.column_config.Column(width=130) for c in portfolio_metric_cols},
+                "Rank quant. setor": st.column_config.Column(width=130),
+                "Justificativa": st.column_config.Column(width=520),
+            }
+            ev_port = st.dataframe(
+                df_port.style
+                    .format({k: v for k, v in {**multiples_format, **leverage_format}.items() if k in portfolio_metric_cols}, na_rep="—")
+                    .map(color_multiple, subset=[c for c in multiples_format if c in portfolio_metric_cols])
+                    .map(color_leverage, subset=["Dív. Líq./EBITDA"]),
+                width="stretch",
+                hide_index=True,
+                height=650,
+                column_config=port_col_cfg,
+                on_select="rerun",
+                selection_mode="single-row",
+                key="df_mult_portfolio_sectors",
+            )
+            dl_c1, dl_c2 = st.columns([5, 1])
+            dl_c1.caption(
+                f"EV/EBITDA mediano da carteira: {f'{med_ev:.1f}x' if pd.notna(med_ev) else '—'} · "
+                "Clique em uma linha para abrir o ativo em Stock Analysis/Statistics."
+            )
+            with dl_c2:
+                render_csv_download(df_port, filename="portfolio_1_por_setor_multiplos.csv", key="csv_mult_portfolio_sectors")
+
+            sel_port = ev_port.selection.rows if ev_port and ev_port.selection else []
+            if sel_port:
+                sel_p = df_port.iloc[sel_port[0]]
+                render_ticker_action_bar(sel_p["Ticker"], label=sel_p["Nome"], key_prefix="mult_port")
+
+        with st.expander("Portfólio 100% quantitativo — 1º de cada setor (calculado na hora, pesos iguais)", expanded=False):
+            if not quant_port_rows:
+                st.info("Sem dados suficientes para montar o portfólio quantitativo por setor.")
+            else:
+                df_q_sec = pd.DataFrame(quant_port_rows)
+                df_q_sec.insert(3, "Peso (%)", 100.0 / len(df_q_sec))
+                q_sec_cols = ["Setor", "Nome", "Ticker", "Peso (%)", "Nota (0-100)", *score_metrics]
+                q_sec_col_cfg = {
+                    "Setor": st.column_config.Column(width=230, pinned=True),
+                    "Nome": st.column_config.Column(width=230, pinned=True),
+                    "Ticker": st.column_config.Column(width=90, pinned=True),
+                    "Peso (%)": st.column_config.NumberColumn("Peso (%)", format="%.2f%%", width=95),
+                    "Nota (0-100)": st.column_config.ProgressColumn("Nota (0-100)", min_value=0, max_value=100, format="%.0f", width=130),
+                    **{c: st.column_config.Column(width=140) for c in score_metrics},
+                }
+                st.dataframe(
+                    df_q_sec[q_sec_cols].style
+                        .format({k: v for k, v in {**multiples_format, **leverage_format}.items() if k in q_sec_cols}, na_rep="—")
+                        .map(color_multiple, subset=[c for c in multiples_format if c in q_sec_cols])
+                        .map(color_leverage, subset=list(leverage_format))
+                        .map(color_score, subset=["Nota (0-100)"]),
+                    width="stretch",
+                    hide_index=True,
+                    height=650,
+                    column_config=q_sec_col_cfg,
+                )
+                render_csv_download(df_q_sec[q_sec_cols], filename="portfolio_1_por_setor_quantitativo.csv", key="csv_mult_portfolio_q_sec")
 
         st.caption(
             "Ranking quantitativo: em cada setor, cada indicador vira um percentil (0 = pior do grupo, 1 = melhor): "
